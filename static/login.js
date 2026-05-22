@@ -81,7 +81,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function probe() {
-      fetch('health', { method: 'GET', credentials: 'omit' })
+      // Keep this same-origin + credentialed. Reverse proxies like Teleport
+      // authenticate each request with a session cookie; `credentials:'omit'`
+      // makes the probe look offline even when the page itself loaded fine.
+      var healthUrl = new URL('health', document.baseURI || window.location.href).href;
+      fetch(healthUrl, { method: 'GET', credentials: 'include', cache: 'no-store' })
         .then(function (r) {
           if (r.ok) {
             // Server is reachable — if we were in retry mode, reload so the
